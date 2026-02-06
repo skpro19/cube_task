@@ -6,27 +6,28 @@ alwaysApply: false
 List of important resources that would be needed by cursor agent when working with the codebase.
 
 ## IsaacLab
-- **Description**:  
+- **Description**:
   * Local `IsaacLab` installation
-  * You can use this to augment the `Context7` results.
+  * You can use this to augment web search and Context7 results if needed.
 - **Location**: `/ssd-500/IsaacLab/`
 
 ## Context7 MCP
-- **Description**: 
-  * You can use Context7 MCP to augment your web search.
-- **Key Libraries**: 
+- **Description**:
+  * You can use Context7 MCP to augment your web search if needed.
+  * Use default web search first, then augment with Context7 MCP.
+- **Key Libraries**:
   - `library /isaac-sim/isaacsim`
   - `library /isaac-sim/isaaclab`
   - `library /denys88/rl_games`
 
 ## RL Games
-- **Description**: 
+- **Description**:
   * Local `RL Games` installation
-  * You can use this to augment the `Context7` results.
+  * You can use this to augment web search and Context7 results if needed.
 - **Location**: `/ssd-500/IsaacLab/env_isaaclab/lib/python3.11/site-packages/rl_games/`
 
 ## IsaacSim
-- **Description**:  
+- **Description**:
   * Local `IsaacSim` installation
-  * You can use this to augment the `Context7` results.
+  * You can use this to augment web search and Context7 results if needed.
 - **Location**: `/ssd-500/isaacsim/`
