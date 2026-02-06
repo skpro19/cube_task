@@ -7,4 +7,7 @@ List of important references that the agent needs to remember. Refer to these re
 
 ## References
 * `reach_task` => refers to the repo at `/ssd-500/isaaclab_projects/reach_task`
+* `isaac-cube-franka` => refers to the lift cube task in IsaacLab at `/ssd-500/IsaacLab/source/isaaclab_tasks/isaaclab_tasks/manager_based/manipulation/lift/config/franka/`
+* `isaac-cube-base` => refers to the lift cube task in IsaacLab at `/ssd-500/IsaacLab/source/isaaclab_tasks/isaaclab_tasks/manager_based/manipulation/lift/lift_env_cfg.py`
+
 

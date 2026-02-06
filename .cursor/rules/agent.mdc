@@ -9,6 +9,9 @@ alwaysApply: true
 - run `export TERM=xterm` && `source /ssd-500/IsaacLab/env_isaaclab/bin/activate` before running anything in the terminal
 - **Important** Always use the resources located at `resources.mdc`
 - Use `references.mdc` to look up existing references.
+- Import action configuration classes (like `JointPositionActionCfg`, `BinaryJointPositionActionCfg`) directly from `isaaclab.envs.mdp` instead of from task-specific mdp modules.
 
 ## General Instructions
 - Always try to reuse already existing `mdp` functions (from the current project or from `IssacLab`) instead of trying to write a new one everytime.
+- Add imports to a script, only when they are actually needed.
+
