@@ -1,0 +1,32 @@
+---
+description: List of important resources that the agent must refer to.
+alwaysApply: false
+---
+# What? 
+List of important resources that would be needed by cursor agent when working with the codebase.
+
+## IsaacLab
+- **Description**:  
+  * Local `IsaacLab` installation
+  * You can use this to augment the `Context7` results.
+- **Location**: `/ssd-500/IsaacLab/`
+
+## Context7 MCP
+- **Description**: 
+  * You can use Context7 MCP to augment your web search.
+- **Key Libraries**: 
+  - `library /isaac-sim/isaacsim`
+  - `library /isaac-sim/isaaclab`
+  - `library /denys88/rl_games`
+
+## RL Games
+- **Description**: 
+  * Local `RL Games` installation
+  * You can use this to augment the `Context7` results.
+- **Location**: `/ssd-500/IsaacLab/env_isaaclab/lib/python3.11/site-packages/rl_games/`
+
+## IsaacSim
+- **Description**:  
+  * Local `IsaacSim` installation
+  * You can use this to augment the `Context7` results.
+- **Location**: `/ssd-500/isaacsim/`

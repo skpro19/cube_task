@@ -1,0 +1,35 @@
+---
+description: List of instructions to run important scripts along with their templates and instructions
+alwaysApply: false
+---
+# What? 
+List of instructions to run important scripts along with their templates and instructions
+
+## Instructions
+– **headless mode** 
+    - pass the `-headless` flag
+– **livestream mode** 
+    - pass `export PUBLIC_IP=3.215.196.56`
+    - pass `--livestream 1`flag
+
+## Frequently used scripts
+
+– **train_debug.py** [mode = livestream]
+```bash
+source /ssd-500/IsaacLab/env_isaaclab/bin/activate && cd /ssd-500/isaaclab_projects/reach_task && \
+export PUBLIC_IP=3.215.196.56 && \
+python scripts/rl_games/train_debug.py --task Template-Reach-Task-v0 --num_envs 128 --livestream 1
+```
+– **train_debug.py** [mode = headless]
+```bash
+source /ssd-500/IsaacLab/env_isaaclab/bin/activate && cd /ssd-500/isaaclab_projects/reach_task && \
+python scripts/rl_games/train_debug.py --task Template-Reach-Task-v0 --num_envs 128 --headless
+```
+
+– **play.py** [mode = livestream]
+```bash
+source /ssd-500/IsaacLab/env_isaaclab/bin/activate && cd /ssd-500/isaaclab_projects/reach_task && \
+export PUBLIC_IP=3.215.196.56 && \
+python scripts/rl_games/play.py --task Template-Reach-Task-v0 --num_envs 1 --livestream 1
+```
+

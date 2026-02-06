@@ -1,0 +1,14 @@
+---
+alwaysApply: true
+---
+# What? 
+- List of important (must follow) instructions for the agent.
+- The agent must strictly abide by these instructions when working with this coodebase. 
+
+## Must Use Instructions
+- run `export TERM=xterm` && `source /ssd-500/IsaacLab/env_isaaclab/bin/activate` before running anything in the terminal
+- **Important** Always use the resources located at `resources.mdc`
+- Use `references.mdc` to look up existing references.
+
+## General Instructions
+- Always try to reuse already existing `mdp` functions (from the current project or from `IssacLab`) instead of trying to write a new one everytime.

@@ -1,0 +1,10 @@
+---
+alwaysApply: false
+---
+
+# What? 
+List of important references that the agent needs to remember. Refer to these references only when explicitly asked by the user.
+
+## References
+* `reach_task` => refers to the repo at `/ssd-500/isaaclab_projects/reach_task`
+
