@@ -18,10 +18,10 @@ from isaaclab.managers import TerminationTermCfg as DoneTerm
 from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.envs.mdp import JointPositionActionCfg, BinaryJointPositionActionCfg, UniformPoseCommandCfg
 from isaaclab.sensors.frame_transformer.frame_transformer_cfg import FrameTransformerCfg
-from isaaclab.sim.schemas.schemas_cfg import RigidBodyPropertiesCfg
+from isaaclab.sim.schemas.schemas_cfg import RigidBodyPropertiesCfg, CollisionPropertiesCfg
 from isaaclab.sim.spawners.from_files.from_files_cfg import GroundPlaneCfg, UsdFileCfg
 from isaaclab.utils import configclass
-from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
+from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR, ISAACLAB_NUCLEUS_DIR
 
 from . import mdp
 
@@ -69,9 +69,10 @@ class CubeTaskSceneCfg(InteractiveSceneCfg):
     # Table
     table = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Table",
-        init_state=AssetBaseCfg.InitialStateCfg(pos=[0.5, 0, 0], rot=[0.707, 0, 0, 0.707]),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=[0.8, 0, 0], rot=[0.707, 0, 0, 0.707]),
         spawn=UsdFileCfg(usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Mounts/SeattleLabTable/table_instanceable.usd"),
     )
+
 
     # plane
     plane = AssetBaseCfg(
@@ -86,6 +87,22 @@ class CubeTaskSceneCfg(InteractiveSceneCfg):
         spawn=sim_utils.DomeLightCfg(color=(0.75, 0.75, 0.75), intensity=3000.0),
     )
 
+    goal_marker = RigidObjectCfg(
+        prim_path="{ENV_REGEX_NS}/GoalMarker",
+        spawn=sim_utils.SphereCfg(
+            radius=0.02,
+            rigid_props=RigidBodyPropertiesCfg(
+                kinematic_enabled=True,
+            ),
+            collision_props=CollisionPropertiesCfg(
+                collision_enabled=False,
+            ),
+            visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(1.0, 0.0, 0.0)),
+        ),
+        debug_vis=True,
+        # init_state=RigidObjectCfg.InitialStateCfg(pos=(0.5, 0.0, 1.0)),
+        init_state=RigidObjectCfg.InitialStateCfg(pos=[0.6, 0.1, 0.02])
+    )
 
 ##
 # MDP settings
