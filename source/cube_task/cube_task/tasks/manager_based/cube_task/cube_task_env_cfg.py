@@ -49,7 +49,7 @@ class CubeTaskSceneCfg(InteractiveSceneCfg):
     # ee_frame: FrameTransformerCfg = MISSING
 
     # Cube as target object
-    object = RigidObjectCfg(
+    cube = RigidObjectCfg(
         prim_path="{ENV_REGEX_NS}/Object",
         init_state=RigidObjectCfg.InitialStateCfg(pos=[0.5, 0, 0.055], rot=[1, 0, 0, 0]),
         spawn=UsdFileCfg(
@@ -109,19 +109,19 @@ class CubeTaskSceneCfg(InteractiveSceneCfg):
 ##
 
 
-@configclass
-class CommandsCfg:
-    """Command specifications for the MDP."""
+# @configclass
+# class CommandsCfg:
+#     """Command specifications for the MDP."""
 
-    object_pose = UniformPoseCommandCfg(
-        asset_name="robot",
-        body_name="panda_hand",  # Franka end-effector
-        resampling_time_range=(5.0, 5.0),
-        debug_vis=True,
-        ranges=UniformPoseCommandCfg.Ranges(
-            pos_x=(0.4, 0.6), pos_y=(-0.25, 0.25), pos_z=(0.25, 0.5), roll=(0.0, 0.0), pitch=(0.0, 0.0), yaw=(0.0, 0.0)
-        ),
-    )
+#     object_pose = UniformPoseCommandCfg(
+#         asset_name="robot",
+#         body_name="panda_hand",  # Franka end-effector
+#         resampling_time_range=(5.0, 5.0),
+#         debug_vis=True,
+#         ranges=UniformPoseCommandCfg.Ranges(
+#             pos_x=(0.4, 0.6), pos_y=(-0.25, 0.25), pos_z=(0.25, 0.5), roll=(0.0, 0.0), pitch=(0.0, 0.0), yaw=(0.0, 0.0)
+#         ),
+#     )
 
 
 @configclass
@@ -150,8 +150,11 @@ class ObservationsCfg:
         """Observations for policy group."""
 
         # observation terms (order preserved)
-        joint_pos_rel = ObsTerm(func=mdp.joint_pos_rel)
-        joint_vel_rel = ObsTerm(func=mdp.joint_vel_rel)
+        joint_pos_rel = ObsTerm(func=mdp.joint_pos_rel, params={"asset_cfg": ArticulationCfg("robot")})
+        joint_vel_rel = ObsTerm(func=mdp.joint_vel_rel, params={"asset_cfg": ArticulationCfg("robot")})
+        cube_pos = ObsTerm(func=mdp.object_position_in_robot_root_frame, params={"object_cfg": SceneEntityCfg("cube")})
+        goal_marker_pos = ObsTerm(func=mdp.object_position_in_robot_root_frame, params={"object_cfg": SceneEntityCfg("goal_marker")})
+        action = ObsTerm(func=mdp.last_action)
 
         def __post_init__(self) -> None:
             self.enable_corruption = False
@@ -195,7 +198,7 @@ class CubeTaskEnvCfg(ManagerBasedRLEnvCfg):
     # Basic settings
     observations: ObservationsCfg = ObservationsCfg()
     actions: ActionsCfg = ActionsCfg()
-    commands: CommandsCfg = CommandsCfg()
+    # commands: CommandsCfg = CommandsCfg()
     # MDP settings
     rewards: RewardsCfg = RewardsCfg()
     terminations: TerminationsCfg = TerminationsCfg()
