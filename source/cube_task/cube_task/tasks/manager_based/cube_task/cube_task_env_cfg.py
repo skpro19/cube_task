@@ -157,7 +157,7 @@ class ObservationsCfg:
         action = ObsTerm(func=mdp.last_action)
 
         def __post_init__(self) -> None:
-            self.enable_corruption = False
+            self.enable_corruption = True
             self.concatenate_terms = True
 
     # observation groups
@@ -174,6 +174,15 @@ class EventCfg:
 @configclass
 class RewardsCfg:
     """Reward terms for the MDP."""
+    # reward for ee moving closer to the cube 
+    # reward for ee gripping the cube``
+    # reward for ee lifting the cube
+    # reward for ee cube moving closer the goal
+
+    # regularization terms
+
+    # terminal rewards
+    
     pass
   
 
