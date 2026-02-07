@@ -12,6 +12,7 @@ alwaysApply: true
 - Import action configuration classes (like `JointPositionActionCfg`, `BinaryJointPositionActionCfg`) directly from `isaaclab.envs.mdp` instead of from task-specific mdp modules.
 
 ## General Instructions
-- Always try to reuse already existing `mdp` functions (from the current project or from `IssacLab`) instead of trying to write a new one everytime.
+- Prefer reusing already existing `mdp` functions (from the current project or from `IssacLab`) instead of trying to write a new one everytime.
 - Add imports to a script, only when they are actually needed.
+- **Try to create re-usable functions**: When creating custom MDP functions, prefer generic functions with configurable parameters over multiple specific functions that do similar things.
 
