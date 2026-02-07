@@ -53,7 +53,16 @@ This document is meant to highlight day wise agenda
 
 ## Feb 6 2026
 - basic setup for  `cube-task-v1`
-- run one training run with `cube-task-v1` 
+- run one training run with `cube-task-v1` [`reach and lift a cube`] 
+
+## Feb 7 2026
+- start training for `cube-task-v1` [reach + lift + put at a specific position]
+
+
+
+
+
+
 
 
 ## Feb 10 2026 [** Titan Karishma Zing (Brown) **]
