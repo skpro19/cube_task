@@ -33,3 +33,8 @@ export PUBLIC_IP=3.215.196.56 && \
 python scripts/rl_games/play.py --task Template-Cube-Task-v0 --num_envs 1 --livestream 1
 ```
 
+* **tensorboard**
+```bash
+export TERM=xterm && source /ssd-500/IsaacLab/env_isaaclab/bin/activate && tensorboard --logdir logs/rl_games/cube_task --port=8000
+```
+
