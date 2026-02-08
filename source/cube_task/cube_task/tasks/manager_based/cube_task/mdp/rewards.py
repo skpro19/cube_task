@@ -49,6 +49,49 @@ def ee_cube_distance_reward(
     return torch.exp(-distance / std**2)
 
 
+def ee_cube_distance_reward_linear(
+    env: ManagerBasedRLEnv,
+    robot_cfg: SceneEntityCfg,
+    cube_cfg: SceneEntityCfg
+) -> torch.Tensor:
+    """Reward end-effector moving closer to the cube using linear distance penalty."""
+    # extract the used quantities (to enable type-hinting)
+    robot: RigidObject = env.scene[robot_cfg.name]
+    cube: RigidObject = env.scene[cube_cfg.name]
+
+    # get end-effector position in world frame
+    ee_pos = robot.data.body_link_pos_w[:, robot_cfg.body_ids[0], :]
+    cube_pos = cube.data.root_pos_w[:, :3]
+
+    # compute distance
+    distance = torch.norm(ee_pos - cube_pos, dim=1)
+
+    # linear reward (higher when closer, negative distance for reward maximization)
+    return -distance
+
+
+def ee_cube_distance_reward_tanh(
+    env: ManagerBasedRLEnv,
+    std: float,
+    robot_cfg: SceneEntityCfg,
+    cube_cfg: SceneEntityCfg
+) -> torch.Tensor:
+    """Reward end-effector moving closer to the cube using tanh-based fine-grained reward."""
+    # extract the used quantities (to enable type-hinting)
+    robot: RigidObject = env.scene[robot_cfg.name]
+    cube: RigidObject = env.scene[cube_cfg.name]
+
+    # get end-effector position in world frame
+    ee_pos = robot.data.body_link_pos_w[:, robot_cfg.body_ids[0], :]
+    cube_pos = cube.data.root_pos_w[:, :3]
+
+    # compute distance
+    distance = torch.norm(ee_pos - cube_pos, dim=1)
+
+    # tanh-based reward (smooth, fine-grained reward that saturates at extremes)
+    return 1 - torch.tanh(distance / std)
+
+
 # def cube_gripping_reward(
 #     env: ManagerBasedRLEnv,
 #     robot_cfg: SceneEntityCfg,
@@ -110,6 +153,49 @@ def cube_goal_distance_reward(
 
     # exponential reward (higher when closer)
     return torch.exp(-distance / std**2)
+
+
+def cube_goal_distance_reward_linear(
+    env: ManagerBasedRLEnv,
+    cube_cfg: SceneEntityCfg,
+    goal_cfg: SceneEntityCfg
+) -> torch.Tensor:
+    """Reward cube moving closer to the goal using linear distance penalty."""
+    # extract the used quantities (to enable type-hinting)
+    cube: RigidObject = env.scene[cube_cfg.name]
+    goal: RigidObject = env.scene[goal_cfg.name]
+
+    # get positions
+    cube_pos = cube.data.root_pos_w[:, :3]
+    goal_pos = goal.data.root_pos_w[:, :3]
+
+    # compute distance
+    distance = torch.norm(cube_pos - goal_pos, dim=1)
+
+    # linear reward (higher when closer, negative distance for reward maximization)
+    return -distance
+
+
+def cube_goal_distance_reward_tanh(
+    env: ManagerBasedRLEnv,
+    std: float,
+    cube_cfg: SceneEntityCfg,
+    goal_cfg: SceneEntityCfg
+) -> torch.Tensor:
+    """Reward cube moving closer to the goal using tanh-based fine-grained reward."""
+    # extract the used quantities (to enable type-hinting)
+    cube: RigidObject = env.scene[cube_cfg.name]
+    goal: RigidObject = env.scene[goal_cfg.name]
+
+    # get positions
+    cube_pos = cube.data.root_pos_w[:, :3]
+    goal_pos = goal.data.root_pos_w[:, :3]
+
+    # compute distance
+    distance = torch.norm(cube_pos - goal_pos, dim=1)
+
+    # tanh-based reward (smooth, fine-grained reward that saturates at extremes)
+    return 1 - torch.tanh(distance / std)
 
 
 def task_success(

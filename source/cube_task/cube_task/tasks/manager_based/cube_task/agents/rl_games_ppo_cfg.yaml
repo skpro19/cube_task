@@ -67,12 +67,13 @@ params:
     save_best_after: 50
     save_frequency: 25
     grad_norm: 1.0
-    entropy_coef: 0.01
+    entropy_coef: 0.02
     truncate_grads: True
     e_clip: 0.2
-    horizon_length: 180
+    horizon_length: 180  
     # minibatch_size: 36864
-    minibatch_size: 45
+    minibatch_size: 180
+    # minibatch_size: 45
     mini_epochs: 4
     critic_coef: 4
     clip_value: True

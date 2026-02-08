@@ -11,3 +11,5 @@
 - add grasp-specific reward
 - cube fall penalty
 - add noise terms in `PolicyCfg`
+- fix terminal reward issue
+- cache isaaclab assets

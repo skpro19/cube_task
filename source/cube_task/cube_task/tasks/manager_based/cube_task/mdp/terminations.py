@@ -11,6 +11,7 @@ import torch
 
 from isaaclab.assets import RigidObject
 from isaaclab.managers import SceneEntityCfg
+from isaaclab.envs.mdp import time_out as isaaclab_time_out, joint_pos_out_of_limit as isaaclab_joint_pos_out_of_limit
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
@@ -30,4 +31,45 @@ def task_success(
     goal_pos = goal.data.root_pos_w[:, :3]
 
     distance = torch.norm(cube_pos - goal_pos, dim=1)
-    return distance < distance_threshold
+    terminated = distance < distance_threshold
+    if terminated.any():
+        print(f"Termination triggered: task_success - cube reached goal (distance: {distance[terminated].min().item():.4f})")
+    return terminated
+
+
+def time_out_with_print(env: ManagerBasedRLEnv) -> torch.Tensor:
+    """Terminate when episode times out with print statement."""
+    terminated = isaaclab_time_out(env)
+    if terminated.any():
+        print("Termination triggered: time_out - episode timed out")
+    return terminated
+
+
+def joint_pos_out_of_limit_with_print(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor:
+    """Terminate when joint positions go out of limit with print statement."""
+    terminated = isaaclab_joint_pos_out_of_limit(env, asset_cfg=asset_cfg)
+    # if terminated.any():
+        # print("Termination triggered: joint_pos_out_of_limit - robot joint positions exceeded limits")
+    return terminated
+
+
+def ee_near_cube(
+    env: ManagerBasedRLEnv,
+    distance_threshold: float,
+    robot_cfg: SceneEntityCfg,
+    cube_cfg: SceneEntityCfg
+) -> torch.Tensor:
+    """Terminate when end-effector reaches near the cube within a threshold distance."""
+    robot: RigidObject = env.scene[robot_cfg.name]
+    cube: RigidObject = env.scene[cube_cfg.name]
+
+    # get end-effector position in world frame
+    ee_pos = robot.data.body_link_pos_w[:, robot_cfg.body_ids[0], :]
+    cube_pos = cube.data.root_pos_w[:, :3]
+
+    # compute distance
+    distance = torch.norm(ee_pos - cube_pos, dim=1)
+    terminated = distance < distance_threshold
+    if terminated.any():
+        print(f"Termination triggered: ee_near_cube - end-effector reached near cube (distance: {distance[terminated].min().item():.4f})")
+    return terminated
