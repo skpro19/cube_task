@@ -6,3 +6,8 @@
     * end-effector pose
     * ee-object distance
     * gripper state etc
+- curriculum 
+- actioncfg scale
+- add grasp-specific reward
+- cube fall penalty
+- add noise terms in `PolicyCfg`
