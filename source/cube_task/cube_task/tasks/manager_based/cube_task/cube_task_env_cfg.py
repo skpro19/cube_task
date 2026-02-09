@@ -9,6 +9,7 @@ from dataclasses import MISSING
 import isaaclab.sim as sim_utils
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg, RigidObjectCfg
 from isaaclab.envs import ManagerBasedRLEnvCfg
+from isaaclab.managers import CurriculumTermCfg as CurrTerm
 from isaaclab.managers import EventTermCfg as EventTerm
 from isaaclab.managers import ObservationGroupCfg as ObsGroup
 from isaaclab.managers import ObservationTermCfg as ObsTerm
@@ -51,7 +52,7 @@ class CubeTaskSceneCfg(InteractiveSceneCfg):
     # Cube as target object
     cube = RigidObjectCfg(
         prim_path="{ENV_REGEX_NS}/Object",
-        init_state=RigidObjectCfg.InitialStateCfg(pos=[0.4, 0.0, 0.055], rot=[1, 0, 0, 0]),
+        init_state=RigidObjectCfg.InitialStateCfg(pos=[0.5, 0.0, 0.055], rot=[1, 0, 0, 0]),
         spawn=UsdFileCfg(
             usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",
             scale=(0.8, 0.8, 0.8),
@@ -113,9 +114,10 @@ class ActionsCfg:
     arm_action = JointPositionActionCfg(
         asset_name="robot", 
         joint_names=["panda_joint.*"], 
-        scale=0.5, 
+        scale=1.0,
         debug_vis=True,
-        use_default_offset=True
+        use_default_offset=True,
+
     )
     # Franka gripper action
     gripper_action = BinaryJointPositionActionCfg(
@@ -157,15 +159,15 @@ class EventCfg:
 
     reset_all = EventTerm(func=mdp.reset_scene_to_default, mode="reset")
 
-    # reset_cube_position = EventTerm(
-    #     func=mdp.reset_root_state_uniform,
-    #     mode="reset",
-    #     params={
-    #         "pose_range": {"x": (-0.2, 0.1), "y": (-0.1, 0.1), "z": (0.0, 0.0)},
-    #         "velocity_range": {},
-    #         "asset_cfg": SceneEntityCfg("cube"),
-    #     },
-    # )
+    reset_cube_position = EventTerm(
+        func=mdp.reset_root_state_uniform,
+        mode="reset",
+        params={
+            "pose_range": {"x": (-0.1, 0.1), "y": (-0.1, 0.1), "z": (0.0, 0.0)},
+            "velocity_range": {},
+            "asset_cfg": SceneEntityCfg("cube"),
+        },
+    )
 
     reset_robot_joints = EventTerm(
         func=mdp.reset_joints_by_offset,
@@ -284,6 +286,45 @@ class TerminationsCfg:
     #     params={"asset_cfg": SceneEntityCfg("robot")}
     # )
 
+
+##
+# Curriculum configuration
+##
+
+
+@configclass
+class CurriculumCfg:
+    """Curriculum terms for the MDP."""
+
+    # Curriculum for tightening ee_near_cube reward threshold
+    ee_near_cube_reward_threshold = CurrTerm(
+        func=mdp.modify_term_cfg,
+        params={
+            "address": "rewards.ee_near_cube.params.distance_threshold",
+            "modify_fn": mdp.linear_decay_curriculum,
+            "modify_params": {
+                "initial_value": 0.10,
+                "final_value": 0.02,
+                "num_steps": 10*100*100*100,
+            }
+        }
+    )
+
+    # Curriculum for tightening ee_near_cube termination threshold
+    ee_near_cube_termination_threshold = CurrTerm(
+        func=mdp.modify_term_cfg,
+        params={
+            "address": "terminations.ee_near_cube.params.distance_threshold",
+            "modify_fn": mdp.linear_decay_curriculum,
+            "modify_params": {
+                "initial_value": 0.10,
+                "final_value": 0.02,
+                "num_steps": 10*100*100*100,
+            }
+        }
+    )
+
+
 ##
 # Environment configuration
 ##
@@ -301,6 +342,7 @@ class CubeTaskEnvCfg(ManagerBasedRLEnvCfg):
     rewards: RewardsCfg = RewardsCfg()
     terminations: TerminationsCfg = TerminationsCfg()
     events: EventCfg = EventCfg()
+    curriculum: CurriculumCfg = CurriculumCfg()
 
     # Post initialization
     def __post_init__(self) -> None:
