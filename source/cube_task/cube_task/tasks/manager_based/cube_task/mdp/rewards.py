@@ -13,6 +13,33 @@ from isaaclab.assets import Articulation, RigidObject
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils.math import wrap_to_pi
 
+
+def compute_ee_cube_distance(
+    env: ManagerBasedRLEnv,
+    robot_cfg: SceneEntityCfg,
+    cube_cfg: SceneEntityCfg
+) -> torch.Tensor:
+    """Compute distance between end-effector and cube.
+
+    Args:
+        env: The RL environment instance.
+        robot_cfg: Configuration for the robot entity.
+        cube_cfg: Configuration for the cube entity.
+
+    Returns:
+        Distance between end-effector and cube as a tensor.
+    """
+    # extract the used quantities (to enable type-hinting)
+    robot: RigidObject = env.scene[robot_cfg.name]
+    cube: RigidObject = env.scene[cube_cfg.name]
+
+    # get end-effector position in world frame
+    ee_pos = robot.data.body_link_pos_w[:, robot_cfg.body_ids[0], :]
+    cube_pos = cube.data.root_pos_w[:, :3]
+
+    # compute distance
+    return torch.norm(ee_pos - cube_pos, dim=1)
+
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
 
@@ -196,6 +223,20 @@ def cube_goal_distance_reward_tanh(
 
     # tanh-based reward (smooth, fine-grained reward that saturates at extremes)
     return 1 - torch.tanh(distance / std)
+
+
+def ee_near_cube_reward(
+    env: ManagerBasedRLEnv,
+    distance_threshold: float,
+    robot_cfg: SceneEntityCfg,
+    cube_cfg: SceneEntityCfg
+) -> torch.Tensor:
+    """Reward when end-effector reaches near the cube within a threshold distance."""
+    # compute distance using shared utility
+    distance = compute_ee_cube_distance(env, robot_cfg, cube_cfg)
+
+    # reward when end-effector is within threshold distance of cube
+    return (distance < distance_threshold).float()
 
 
 def task_success(

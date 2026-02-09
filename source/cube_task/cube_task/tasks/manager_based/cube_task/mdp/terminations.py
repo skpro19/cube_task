@@ -13,6 +13,8 @@ from isaaclab.assets import RigidObject
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.envs.mdp import time_out as isaaclab_time_out, joint_pos_out_of_limit as isaaclab_joint_pos_out_of_limit
 
+from .rewards import compute_ee_cube_distance
+
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
 
@@ -60,16 +62,35 @@ def ee_near_cube(
     cube_cfg: SceneEntityCfg
 ) -> torch.Tensor:
     """Terminate when end-effector reaches near the cube within a threshold distance."""
+    # compute distance using shared utility
+    distance = compute_ee_cube_distance(env, robot_cfg, cube_cfg)
+    terminated = distance < distance_threshold
+    # if terminated.any():
+    #     print(f"Termination triggered: ee_near_cube - end-effector reached near cube (distance: {distance[terminated].min().item():.4f})")
+    return terminated
+
+
+def base_cube_distance_out_of_range(
+    env: ManagerBasedRLEnv,
+    min_distance: float,
+    max_distance: float,
+    robot_cfg: SceneEntityCfg,
+    cube_cfg: SceneEntityCfg
+) -> torch.Tensor:
+    """Terminate when distance between robot base and cube is outside the specified range."""
+    # extract the used quantities (to enable type-hinting)
     robot: RigidObject = env.scene[robot_cfg.name]
     cube: RigidObject = env.scene[cube_cfg.name]
 
-    # get end-effector position in world frame
-    ee_pos = robot.data.body_link_pos_w[:, robot_cfg.body_ids[0], :]
+    # get robot base position and cube position in world frame
+    base_pos = robot.data.root_pos_w[:, :3]
     cube_pos = cube.data.root_pos_w[:, :3]
 
     # compute distance
-    distance = torch.norm(ee_pos - cube_pos, dim=1)
-    terminated = distance < distance_threshold
+    distance = torch.norm(base_pos - cube_pos, dim=1)
+
+    # terminate if distance is outside the range [min_distance, max_distance]
+    terminated = (distance < min_distance) | (distance > max_distance)
     if terminated.any():
-        print(f"Termination triggered: ee_near_cube - end-effector reached near cube (distance: {distance[terminated].min().item():.4f})")
+        print(f"Termination triggered: base_cube_distance_out_of_range - distance {distance[terminated].mean().item():.4f} outside range [{min_distance}, {max_distance}]")
     return terminated

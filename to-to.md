@@ -1,15 +1,20 @@
-- Add bin asset
-+ Add target marker
-+ Add `ObservationCfg` terms
-- Add `RewardsCfg` terms
-- Add redundant observations
+- add bin asset
++ add target marker
++ add `ObservationCfg` terms
+- add `RewardsCfg` terms
+- add redundant observations
     * end-effector pose
     * ee-object distance
     * gripper state etc
-- curriculum 
-- actioncfg scale
++ actioncfg scale
 - add grasp-specific reward
-- cube fall penalty
 - add noise terms in `PolicyCfg`
-- fix terminal reward issue
++ fix terminal reward issue
 - cache isaaclab assets
+- add termination for hitting joint_pos_limits
+- cube fall penalty
+
+- stages
+    * curriculum learning + reach cube`
+    * lift cube
+    * lift and hold cube 

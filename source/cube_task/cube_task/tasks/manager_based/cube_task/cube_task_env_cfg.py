@@ -51,7 +51,7 @@ class CubeTaskSceneCfg(InteractiveSceneCfg):
     # Cube as target object
     cube = RigidObjectCfg(
         prim_path="{ENV_REGEX_NS}/Object",
-        init_state=RigidObjectCfg.InitialStateCfg(pos=[1.0, -0.35, 0.055], rot=[1, 0, 0, 0]),
+        init_state=RigidObjectCfg.InitialStateCfg(pos=[0.4, 0.0, 0.055], rot=[1, 0, 0, 0]),
         spawn=UsdFileCfg(
             usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",
             scale=(0.8, 0.8, 0.8),
@@ -113,7 +113,8 @@ class ActionsCfg:
     arm_action = JointPositionActionCfg(
         asset_name="robot", 
         joint_names=["panda_joint.*"], 
-        scale=3.0, 
+        scale=0.5, 
+        debug_vis=True,
         use_default_offset=True
     )
     # Franka gripper action
@@ -156,15 +157,15 @@ class EventCfg:
 
     reset_all = EventTerm(func=mdp.reset_scene_to_default, mode="reset")
 
-    reset_cube_position = EventTerm(
-        func=mdp.reset_root_state_uniform,
-        mode="reset",
-        params={
-            "pose_range": {"x": (-0.7, 0.0), "y": (0.0, 0.7), "z": (0.0, 0.0)},
-            "velocity_range": {},
-            "asset_cfg": SceneEntityCfg("cube"),
-        },
-    )
+    # reset_cube_position = EventTerm(
+    #     func=mdp.reset_root_state_uniform,
+    #     mode="reset",
+    #     params={
+    #         "pose_range": {"x": (-0.2, 0.1), "y": (-0.1, 0.1), "z": (0.0, 0.0)},
+    #         "velocity_range": {},
+    #         "asset_cfg": SceneEntityCfg("cube"),
+    #     },
+    # )
 
     reset_robot_joints = EventTerm(
         func=mdp.reset_joints_by_offset,
@@ -185,7 +186,7 @@ class RewardsCfg:
     # reward for ee moving closer to the cube (linear)
     ee_cube_distance_linear = RewTerm(
         func=mdp.ee_cube_distance_reward_linear,
-        weight=0.4,
+        weight=0.1,
         params={
             "robot_cfg": SceneEntityCfg(name="robot", body_names=["panda_hand"]),
             "cube_cfg": SceneEntityCfg(name="cube")
@@ -193,9 +194,9 @@ class RewardsCfg:
     )
 
     # reward for ee moving closer to the cube (tanh-based fine-grained)
-    ee_cube_distance_tanh = RewTerm(
+    ee_cube_distance_tanh = RewTerm(    
         func=mdp.ee_cube_distance_reward_tanh,
-        weight=0.6,
+        weight=0.2,
         params={
             "std": 0.2,
             "robot_cfg": SceneEntityCfg(name="robot", body_names=["panda_hand"]),
@@ -203,27 +204,18 @@ class RewardsCfg:
         }
     )
 
-    # reward for cube moving closer to the goal (linear)
-    # cube_goal_distance_linear = RewTerm(
-    #     func=mdp.cube_goal_distance_reward_linear,
-    #     weight=0.5,
-    #     params={
-    #         "cube_cfg": SceneEntityCfg(name="cube"),
-    #         "goal_cfg": SceneEntityCfg(name="goal_marker")
-    #     }
-    # )
+    # reward for ee reaching near the cube
+    ee_near_cube = RewTerm(
+        func=mdp.ee_near_cube_reward,
+        weight=10.0,
+        params={
+            "distance_threshold": 0.10,
+            "robot_cfg": SceneEntityCfg(name="robot", body_names=["panda_hand"]),
+            "cube_cfg": SceneEntityCfg(name="cube")
+        }
+    )
 
-    # # reward for cube moving closer to the goal (tanh-based fine-grained)
-    # cube_goal_distance_tanh = RewTerm(
-    #     func=mdp.cube_goal_distance_reward_tanh,
-    #     weight=0.5,
-    #     params={
-    #         "std": 0.1,
-    #         "cube_cfg": SceneEntityCfg(name="cube"),
-    #         "goal_cfg": SceneEntityCfg(name="goal_marker")
-    #     }
-    # )
-
+   
     # regularization terms
     action_rate_l2 = RewTerm(
         func=mdp.action_rate_l2,
@@ -232,13 +224,13 @@ class RewardsCfg:
 
     joint_vel_l2 = RewTerm(
         func=mdp.joint_vel_l2,
-        weight=-0.0001,
+        weight=-0.001,
         params={"asset_cfg": SceneEntityCfg("robot")}
     )
 
     joint_pos_limits = RewTerm(
         func=mdp.joint_pos_limits,
-        weight=-0.01,
+        weight=-0.001,
         params={"asset_cfg": SceneEntityCfg("robot")}
     )
 
@@ -251,7 +243,7 @@ class TerminationsCfg:
     """Termination terms for the MDP."""
 
     # (1) Time out
-    time_out = DoneTerm(func=mdp.time_out_with_print, time_out=True)
+    time_out = DoneTerm(func=mdp.time_out, time_out=True)
     
     # (2) Task success - terminate when cube reaches goal
     # task_success = DoneTerm(
@@ -267,15 +259,28 @@ class TerminationsCfg:
     ee_near_cube = DoneTerm(
         func=mdp.ee_near_cube,
         params={
-            "distance_threshold": 0.02,
+            "distance_threshold": 0.10,
             "robot_cfg": SceneEntityCfg(name="robot", body_names=["panda_hand"]),
             "cube_cfg": SceneEntityCfg(name="cube")
         }
     )
 
-    # (4) Joint position limits
+    # (4) Robot base to cube distance out of range
+    # COMMENTED OUT: This termination was preventing successful grasping
+    # by terminating episodes when cube got within 0.4 of robot base
+    # base_cube_distance_out_of_range = DoneTerm(
+    #     func=mdp.base_cube_distance_out_of_range,
+    #     params={
+    #         "min_distance": 0.1,  # Reduced from 0.4 to allow closer grasping
+    #         "max_distance": 0.7,
+    #         "robot_cfg": SceneEntityCfg(name="robot"),
+    #         "cube_cfg": SceneEntityCfg(name="cube")
+    #     }
+    # )
+
+    # # (5) Joint position limits
     # joint_pos_out_of_limit = DoneTerm(
-    #     func=mdp.joint_pos_out_of_limit_with_print,
+    #     func=mdp.joint_pos_out_of_limit,
     #     params={"asset_cfg": SceneEntityCfg("robot")}
     # )
 
@@ -302,7 +307,7 @@ class CubeTaskEnvCfg(ManagerBasedRLEnvCfg):
         """Post initialization."""
         # general settings
         self.decimation = 2
-        self.episode_length_s = 2
+        self.episode_length_s = 10
         # viewer settings
         self.viewer.eye = (8.0, 0.0, 5.0)
         # simulation settings

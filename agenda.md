@@ -58,7 +58,11 @@ This document is meant to highlight day wise agenda
 ## Feb 7 2026
 - start training for `cube-task-v1` [reach + lift + put at a specific position]
 
+## Feb 8 2026
+- finish  `cube-task-v1` [reach + lift + put at a specific position]
 
+## Feb 9 2026
+- finish  `cube-task-v1` [reach + lift + put at a specific position]
 
 
 
