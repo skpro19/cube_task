@@ -15,6 +15,7 @@
 - cube fall penalty
 
 - stages
-    * curriculum learning + reach cube`
+    + curriculum learning + reach cube`
+    * reach and stay near cube
     * lift cube
     * lift and hold cube 
